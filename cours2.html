@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Station 02 – Anomalies Chromosomiques & Trisomie 21</title>
+<style>
+  :root {
+    --primary:#1a3a6b; --secondary:#2d6cdf;
+    --s1:#ef4444; --s2:#f97316; --s3:#eab308; --s4:#22c55e;
+    --s5:#3b82f6; --s6:#8b5cf6; --s7:#64748b; --s8:#ec4899;
+    --bg:#fffbeb; --card:#fff; --text:#1e2a3a;
+    --shadow:0 4px 20px rgba(234,179,8,0.10);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  header {
+    background:linear-gradient(135deg,#92400e,#d97706);
+    color:white; padding:28px 24px 22px;
+  }
+  .back { color:rgba(255,255,255,0.75); font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; margin-bottom:12px; }
+  .back:hover { color:white; }
+  header h1 { font-size:1.6rem; font-weight:800; margin-bottom:6px; }
+  header p { font-size:0.9rem; opacity:0.8; }
+  .main { max-width:900px; margin:0 auto; padding:28px 16px 48px; }
+  .section { background:var(--card); border-radius:14px; box-shadow:var(--shadow); margin-bottom:18px; overflow:hidden; }
+  .sec-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; cursor:pointer; user-select:none; }
+  .sec-header:hover { opacity:0.9; }
+  .sec-title { display:flex; align-items:center; gap:10px; font-weight:700; font-size:1rem; color:white; }
+  .sec-body { padding:20px 22px; display:none; border-top:1px solid #e8edf5; }
+  .sec-body.open { display:block; }
+  .toggle-icon { font-size:18px; color:white; transition:transform .2s; }
+  .toggle-icon.open { transform:rotate(180deg); }
+  .h1{background:var(--s1);} .h2{background:var(--s2);} .h3{background:var(--s3);}
+  .h4{background:var(--s4);} .h5{background:var(--s5);} .h6{background:var(--s6);}
+  .h7{background:var(--s7);} .h8{background:var(--s8);}
+  .cas-box { background:#fffbeb; border-left:4px solid #f59e0b; border-radius:10px; padding:18px; margin-bottom:14px; line-height:1.7; }
+  .cas-box strong { color:#b45309; }
+  .info-box { background:#f8faff; border-radius:10px; padding:14px 18px; margin:10px 0; line-height:1.7; }
+  .info-box ul { padding-left:18px; }
+  .info-box li { margin-bottom:6px; font-size:0.92rem; }
+  .q-item { background:#fef3c7; border-left:3px solid var(--s3); border-radius:8px; padding:10px 14px; margin:8px 0; font-size:0.92rem; }
+  .flag { display:inline-block; padding:2px 10px; border-radius:12px; font-size:11px; font-weight:700; text-transform:uppercase; margin:2px; }
+  .flag-red{background:#fee2e2;color:#b91c1c;} .flag-orange{background:#ffedd5;color:#c2410c;}
+  .flag-green{background:#dcfce7;color:#15803d;} .flag-blue{background:#dbeafe;color:#1d4ed8;}
+  .flag-yellow{background:#fef9c3;color:#854d0e;} .flag-purple{background:#ede9fe;color:#6d28d9;}
+  .piege { background:#fff3cd; border-left:4px solid #fbbf24; border-radius:8px; padding:10px 14px; margin:8px 0; font-size:0.9rem; }
+  .piege::before { content:'⚠️ '; }
+  .highlight-box { background:linear-gradient(135deg,#fef9c3,#fef3c7); border:1.5px solid #fbbf24; border-radius:12px; padding:16px 20px; margin:12px 0; }
+  table { width:100%; border-collapse:collapse; font-size:0.9rem; margin-top:12px; }
+  th { background:var(--primary); color:white; padding:10px 14px; text-align:left; }
+  td { padding:10px 14px; border-bottom:1px solid #e8edf5; }
+  tr:nth-child(even) td { background:#fffbeb; }
+  td:last-child { font-weight:700; color:var(--secondary); }
+  tfoot td { background:#fef3c7; font-weight:800; font-size:1rem; }
+  .nav-btns { display:flex; justify-content:space-between; margin-top:28px; gap:12px; }
+  .btn { padding:12px 24px; border-radius:10px; font-weight:700; font-size:0.9rem; text-decoration:none; cursor:pointer; border:none; transition:all .2s; }
+  .btn-secondary{background:#e8edf5;color:var(--text);} .btn-primary{background:var(--secondary);color:white;}
+  .btn:hover{opacity:0.85;transform:translateY(-1px);}
+  .expand-all{background:none;border:1.5px solid #d97706;color:#d97706;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:18px;}
+  .expand-all:hover{background:#d97706;color:white;}
+  .clin-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
+  .clin-card { background:#fffbeb; border-radius:10px; padding:14px; border-top:3px solid #f59e0b; }
+  .clin-card h4 { font-size:0.85rem; color:#92400e; font-weight:700; margin-bottom:8px; }
+  .clin-card ul { padding-left:16px; }
+  .clin-card li { font-size:0.85rem; margin-bottom:4px; }
+  @media(max-width:600px){ .clin-grid{ grid-template-columns:1fr; } }
+  .schema-box { background:#f8faff; border-radius:10px; padding:14px 18px; margin:10px 0; font-family:monospace; font-size:0.85rem; white-space:pre-wrap; border:1px solid #e2e8f0; color:#334155; }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back">← Retour à l'index</a>
+  <h1>🔬 Station 02 – Anomalies Chromosomiques & Trisomie 21</h1>
+  <p>Diagnostic clinique · Caryotype · CGH-array · Conseil génétique</p>
+</header>
+
+<div class="main">
+  <button class="expand-all" onclick="toggleAll()">📂 Tout développer / Tout réduire</button>
+
+  <!-- CAS CLINIQUE -->
+  <div class="section">
+    <div class="sec-header h1" onclick="toggle(this)">
+      <div class="sec-title">🔴 Cas Clinique ECOS</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body open">
+      <div class="cas-box">
+        <strong>Situation :</strong><br><br>
+        Parents non consanguins vous amènent leur nourrisson de <strong>6 mois</strong>, Sami. La sage-femme à la maternité avait noté une "<em>hypotonie</em>" à la naissance. Depuis, les parents remarquent que leur enfant est moins tonique que leurs neveux du même âge, sourit peu, et a du mal à boire au biberon. À l'examen, vous notez une dysmorphie faciale particulière.
+        <br><br>
+        <strong>Mission ECOS :</strong> Vous êtes le pédiatre en consultation. Menez l'examen clinique, orientez le diagnostic, prescrivez les examens adaptés et formulez le conseil génétique.
+      </div>
+      <div class="highlight-box">
+        <strong>⭐ Données contextuelles :</strong>
+        <ul style="padding-left:18px;margin-top:8px;">
+          <li>Mère âgée de <strong>38 ans</strong> (facteur de risque : âge maternel avancé)</li>
+          <li>Grossesse non suivie, pas de dépistage prénatal réalisé</li>
+          <li>Pas de consanguinité connue, pas d'ATCD familiaux</li>
+          <li>Cas isolé dans la famille</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERROGATOIRE -->
+  <div class="section">
+    <div class="sec-header h2" onclick="toggle(this)">
+      <div class="sec-title">🟠 Interrogatoire Ciblé</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="q-item">❓ <strong>ATCD familiaux</strong> de retard mental, de Down syndrome ou de malformations congénitales ?</div>
+      <div class="q-item">❓ <strong>Âge maternel</strong> au moment de la grossesse ? (risque ↑ avec l'âge)</div>
+      <div class="q-item">❓ <strong>Dépistage prénatal</strong> réalisé ? (clarté nucale, marqueurs sériques T1/T2, DPNI ?)</div>
+      <div class="q-item">❓ <strong>Consanguinité</strong> entre les parents ?</div>
+      <div class="q-item">❓ <strong>Grossesse</strong> : mouvements fœtaux normaux ? Hydramnios ? RCIU ?</div>
+      <div class="q-item">❓ <strong>Développement</strong> depuis la naissance : tenue de tête, sourire, babillage ?</div>
+      <div class="q-item">❓ <strong>Malformations connues</strong> : cardiaque, digestive, thyroïdienne ?</div>
+
+      <div class="info-box" style="margin-top:12px;">
+        <strong>Facteurs de risque des anomalies chromosomiques :</strong>
+        <ul>
+          <li>🔴 <strong>Âge maternel avancé</strong> : 1er facteur de risque reconnu pour T21 (non disjonction méiotique)</li>
+          <li>🟠 <strong>ATCD de trisomie 21 dans la famille</strong> : risque de récidive dépend de la forme cytogénétique</li>
+          <li>🟡 <strong>Grossesse avec anomalie chromosomique antérieure :</strong> risque ↑ lors des prochaines grossesses</li>
+          <li>🟡 <strong>Parent porteur d'une translocation</strong> robertsonienne</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMEN CLINIQUE -->
+  <div class="section">
+    <div class="sec-header h3" onclick="toggle(this)">
+      <div class="sec-title">🟡 Examen Clinique – Tableau de la Trisomie 21</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>Tableau clinique très évocateur de la Trisomie 21 (QE ++):</strong>
+      </div>
+
+      <div class="clin-grid">
+        <div class="clin-card">
+          <h4>🧠 Signe CONSTANT +++</h4>
+          <ul>
+            <li><strong>Hypotonie</strong> : signe le plus constant</li>
+            <li>Hyperlaxité articulaire +++</li>
+            <li>Réflexes présents mais diminués</li>
+          </ul>
+        </div>
+        <div class="clin-card">
+          <h4>😊 Dysmorphie faciale</h4>
+          <ul>
+            <li>Profil <strong>plat</strong></li>
+            <li>Fentes palpébrales obliques en haut et en dehors</li>
+            <li>Nuque plate avec excès de peau</li>
+            <li>Macroglossie</li>
+            <li>Oreilles <strong>petites et rondes</strong></li>
+          </ul>
+        </div>
+        <div class="clin-card">
+          <h4>❤️ Malformations (30–40%)</h4>
+          <ul>
+            <li><strong>1ère cause de mortalité</strong></li>
+            <li>Cardiaques : communication interauriculaire +++</li>
+            <li>Digestives : atrésie duodénale</li>
+            <li>ORL, endocriniennes</li>
+          </ul>
+        </div>
+        <div class="clin-card">
+          <h4>🧩 Développement</h4>
+          <ul>
+            <li>Retard moteur : marche 2–3 ans</li>
+            <li>Affectivité et sociabilité préservées</li>
+            <li>Troubles cognitifs : mémoire, langage</li>
+            <li>Déficience intellectuelle constante (QI moyen : 50)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box" style="margin-top:14px;">
+        <strong>Bilan systématique à l'examen :</strong>
+        <ul>
+          <li>✅ Auscultation cardiaque (cardiopathie ?)</li>
+          <li>✅ Examen ophtalmologique</li>
+          <li>✅ Examen ORL (surdité ?)</li>
+          <li>✅ Palpation abdominale (HSMG ?)</li>
+          <li>✅ Bilan thyroïdien (hypothyroïdie ++)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMENS COMPLÉMENTAIRES -->
+  <div class="section">
+    <div class="sec-header h4" onclick="toggle(this)">
+      <div class="sec-title">🟢 Examens Complémentaires</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>Ce que je prescris :</strong>
+        <ul>
+          <li>🥇 <strong>CARYOTYPE (priorité absolue !) :</strong>
+            <ul>
+              <li>Confirmer le diagnostic de trisomie 21</li>
+              <li>Déterminer la forme cytogénétique (libre ? translocation ? mosaïque ?)</li>
+              <li>Indispensable pour le conseil génétique et l'évaluation du risque de récurrence</li>
+            </ul>
+          </li>
+          <li>📋 <strong>Échocardiographie :</strong> systématique (cardiopathie chez 30–40%)</li>
+          <li>📋 <strong>Bilan rénal + thyroïdien + ophtalmologique</strong></li>
+          <li>📋 <strong>Si orientation dysmorphie non spécifique :</strong> CGH-array en 1ère intention</li>
+          <li>📋 <strong>FISH :</strong> si syndrome microdélétionnel suspecté (ex : Williams-Beuren, DiGeorge)</li>
+        </ul>
+      </div>
+      <div class="info-box" style="margin-top:10px;">
+        <strong>Pourquoi le caryotype suffit pour T21 ?</strong>
+        <ul>
+          <li>T21 libre : 90% des cas → visibles au caryotype classique (résolution 5–10 Mb)</li>
+          <li>T21 par translocation : 5% → nécessite <strong>caryotype des parents</strong> systématiquement</li>
+          <li>T21 en mosaïque : 5% → non disjonction mitotique post-fécondation</li>
+        </ul>
+      </div>
+      <div class="info-box" style="background:#f0fdf4;border:1.5px solid #86efac;margin-top:10px;">
+        <strong>🔬 CGH-array vs FISH vs Caryotype – Comparaison :</strong>
+        <table style="margin-top:10px;">
+          <tr><th>Technique</th><th>Résolution</th><th>Utilité</th></tr>
+          <tr><td>Caryotype</td><td>5–10 Mb</td><td>Anomalies de nombre et de structure (équilibrées et déséquilibrées)</td></tr>
+          <tr><td>FISH</td><td>100–300 Kb</td><td>Étude ciblée d'un locus (nécessite orientation clinique)</td></tr>
+          <tr><td>CGH-array</td><td>30–50 Kb</td><td>100× plus sensible, 1ère intention si dysmorphie non spécifique</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RÉSULTATS -->
+  <div class="section">
+    <div class="sec-header h5" onclick="toggle(this)">
+      <div class="sec-title">🔵 Résultats – Formes de Trisomie 21</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>Le caryotype revient : 47,XY,+21 (T21 libre et homogène 90%)</strong>
+      </div>
+      <table>
+        <tr><th>Forme</th><th>Fréquence</th><th>Mécanisme</th><th>Risque récidive</th><th>CAT parents</th></tr>
+        <tr>
+          <td><span class="flag flag-orange">T21 Libre</span></td><td>90%</td>
+          <td>Non disjonction méiotique (erreur accidentelle)</td>
+          <td><span style="color:#15803d;font-weight:700">&lt;1% (lié à l'âge maternel)</span></td>
+          <td>Dépistage prochaines grossesses</td>
+        </tr>
+        <tr>
+          <td><span class="flag flag-red">Translocation</span></td><td>5%</td>
+          <td>Translocation robertsonienne (ex : rob 14;21)</td>
+          <td><span style="color:#b91c1c;font-weight:700">5–10% (100% si rob 21;21)</span></td>
+          <td><strong>Caryotype parents obligatoire !</strong></td>
+        </tr>
+        <tr>
+          <td><span class="flag flag-blue">Mosaïque</span></td><td>5%</td>
+          <td>Non disjonction mitotique après fécondation</td>
+          <td>Variable</td>
+          <td>Phénotype imprévisible, CG +++</td>
+        </tr>
+      </table>
+      <div class="highlight-box" style="margin-top:14px;">
+        <strong>⭐ ATTENTION QCM :</strong> En cas de T21 par translocation :
+        <ul style="padding-left:18px;margin-top:8px;">
+          <li>Dans <strong>50%</strong> des cas : translocation survenue <strong>de novo</strong> → dépistage aux grossesses suivantes</li>
+          <li>Dans <strong>50%</strong> des cas : héritée d'un parent → <strong>DPN systématique aux prochaines grossesses</strong></li>
+          <li>Devant toute anomalie de structure chez l'enfant → <strong>caryotype des parents obligatoire</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAGNOSTIC DIFFÉRENTIEL -->
+  <div class="section">
+    <div class="sec-header h6" onclick="toggle(this)">
+      <div class="sec-title">🟣 Diagnostic & Diagnostics Différentiels</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>Diagnostic principal :</strong> Trisomie 21 libre et homogène – confirmée par caryotype (47,XY,+21)
+        <br><br>
+        <strong>Diagnostics différentiels à évoquer en l'absence de confirmation :</strong>
+        <ul>
+          <li>Syndrome de Williams-Beuren (microdélétion 7q11) : dysmorphie faciale + sténose aortique supravalvulaire</li>
+          <li>Syndrome de DiGeorge (délétion 22q11) : cardiopathie conotroncale + hypoimmunité thymique + hypocalcémie</li>
+          <li>Syndrome de Prader-Willi (15q11) : hypotonie néonatale + hyperphagie</li>
+          <li>Hypothyroïdie congénitale (non génétique, mais cause d'hypotonie)</li>
+        </ul>
+      </div>
+      <div class="info-box" style="background:#fef9c3;">
+        <strong>Syndrome de DiGeorge – Points clés (QE+++) :</strong>
+        <ul>
+          <li>Premier syndrome microdélétionnel : <strong>1/4000</strong></li>
+          <li>Cardiopathie conotroncale 75% → <strong>devant toute cardiopathie conotroncale → suspecter DiGeorge !</strong></li>
+          <li>Palais 70%, Hypoimmunité (agénésie thymique), Hypocalcémie</li>
+          <li>94% de novo → risque de récidive &lt;1% ; 6% héritée → risque 50%</li>
+          <li>Diagnostic : <strong>FISH</strong> ciblée 22q11</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAT -->
+  <div class="section">
+    <div class="sec-header h7" onclick="toggle(this)">
+      <div class="sec-title">⚫ Conduite à Tenir</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>Prise en charge immédiate :</strong>
+        <ul>
+          <li>1️⃣ <strong>Annonce du diagnostic</strong> de manière non choquante, aux deux parents</li>
+          <li>2️⃣ <strong>Bilan malformatif systématique :</strong> échocardiographie + bilan rénal + bilan thyroïdien + examen ORL et ophtalmologique</li>
+          <li>3️⃣ <strong>Orientation vers un centre de référence</strong> pour suivi multidisciplinaire</li>
+          <li>4️⃣ <strong>Prise en charge sociale et familiale +++</strong> : kinésithérapie, orthophonie, psychomotricité</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>Conseil génétique :</strong>
+        <ul>
+          <li>T21 libre → risque récidive &lt;1% → <strong>dépistage prénatal</strong> lors des prochaines grossesses (DPNI ou dépistage combiné T1)</li>
+          <li>T21 par translocation → <strong>caryotype des deux parents obligatoire</strong>
+            <ul>
+              <li>Si parent porteur translocation équilibrée → risque récurrence élevé → DPN +++</li>
+              <li>Si translocation de novo chez l'enfant → risque faible (&lt;1%)</li>
+            </ul>
+          </li>
+          <li>Information sur le risque lié à l'âge maternel pour les grossesses futures</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIÈGES + GRILLE -->
+  <div class="section">
+    <div class="sec-header h8" onclick="toggle(this)">
+      <div class="sec-title">⚪ Pièges ECOS + Grille d'Évaluation</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="piege">On ne peut éliminer la T21 <strong>uniquement par le caryotype</strong> – pas cliniquement !</div>
+      <div class="piege">Le caryotype détermine la <strong>forme cytogénétique</strong> → essentiel pour le risque de récurrence (T21 libre ≠ T21 par translocation)</div>
+      <div class="piege">Devant toute T21 par translocation → <strong>caryotype des parents obligatoire</strong></div>
+      <div class="piege">L'hypotonie est le signe le plus <strong>constant</strong> dans la T21 (pas la dysmorphie faciale seule !)</div>
+      <div class="piege">La CGH-array ne détecte <strong>pas</strong> les remaniements équilibrés → seul le caryotype les détecte</div>
+      <div class="piege">Devant toute cardiopathie conotroncale → suspecter et rechercher une délétion 22q11 (DiGeorge) par FISH</div>
+      <div class="piege">Les trisomies des autres autosomes (sauf 21, 13, 18) <strong>ne peuvent exister qu'en mosaïque</strong></div>
+
+      <br>
+      <strong>📋 Grille d'évaluation ECOS – Station 02</strong>
+      <table style="margin-top:12px;">
+        <thead>
+          <tr><th>Item évalué</th><th>Critères observables</th><th>Points</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>🔴 Interrogatoire</td><td>Âge maternel, dépistage prénatal, ATCD familiaux, consanguinité</td><td>2 pts</td></tr>
+          <tr><td>🟠 Examen clinique</td><td>Hypotonie, dysmorphie complète, recherche malformations cardiaques</td><td>4 pts</td></tr>
+          <tr><td>🟡 Prescription caryotype</td><td>Justification, type, objectifs (confirmer + forme cytogénétique)</td><td>3 pts</td></tr>
+          <tr><td>🟢 Bilan malformatif</td><td>Échocardiographie + thyroïde + rein + ORL + ophtalmo</td><td>3 pts</td></tr>
+          <tr><td>🔵 Interprétation résultats</td><td>Identifier la forme + conséquence sur risque de récurrence</td><td>4 pts</td></tr>
+          <tr><td>⚫ Conseil génétique</td><td>Caryotype parents si translocation, options DPN, accompagnement</td><td>4 pts</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="2"><strong>TOTAL</strong></td><td><strong>20 pts</strong></td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <a href="cours1.html" class="btn btn-secondary">← Station précédente</a>
+    <a href="cours3.html" class="btn btn-primary">Station suivante →</a>
+  </div>
+</div>
+
+<script>
+function toggle(header) {
+  const body = header.nextElementSibling;
+  const icon = header.querySelector('.toggle-icon');
+  body.classList.toggle('open');
+  icon.classList.toggle('open');
+}
+let allOpen = true;
+function toggleAll() {
+  const bodies = document.querySelectorAll('.sec-body');
+  const icons = document.querySelectorAll('.toggle-icon');
+  bodies.forEach(b => b.classList.toggle('open', !allOpen));
+  icons.forEach(i => i.classList.toggle('open', !allOpen));
+  allOpen = !allOpen;
+}
+</script>
+</body>
+</html>

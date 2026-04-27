@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECOS Génétique – Entraînement Clinique</title>
+<style>
+  :root {
+    --primary: #1a3a6b;
+    --secondary: #2d6cdf;
+    --accent: #e84393;
+    --bg: #f0f4ff;
+    --card-bg: #fff;
+    --text: #1e2a3a;
+    --shadow: 0 4px 24px rgba(45,108,223,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: white;
+    padding: 48px 24px 36px;
+    text-align: center;
+  }
+  header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 20px;
+    padding: 4px 16px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  header p {
+    font-size: 1.1rem;
+    opacity: 0.85;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .stats-bar {
+    background: rgba(255,255,255,0.12);
+    margin-top: 28px;
+    border-radius: 12px;
+    padding: 14px 28px;
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    flex-wrap: wrap;
+    font-size: 15px;
+  }
+  .stats-bar span { font-weight: 700; font-size: 18px; display: block; }
+  .main { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+  .section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, var(--secondary), transparent);
+    border-radius: 2px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 22px;
+    margin-bottom: 40px;
+  }
+  .card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 24px;
+    cursor: pointer;
+    transition: all .25s ease;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    border-left: 5px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 32px rgba(45,108,223,0.18);
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    opacity: 0.06;
+    transform: translate(20px,-20px);
+  }
+  .c1 { border-color: #e84393; } .c1::before { background: #e84393; }
+  .c2 { border-color: #f59e0b; } .c2::before { background: #f59e0b; }
+  .c3 { border-color: #10b981; } .c3::before { background: #10b981; }
+  .c4 { border-color: #3b82f6; } .c4::before { background: #3b82f6; }
+  .c5 { border-color: #8b5cf6; } .c5::before { background: #8b5cf6; }
+
+  .card-num {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    opacity: 0.5;
+    margin-bottom: 6px;
+  }
+  .card h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .card p {
+    font-size: 0.88rem;
+    color: #64748b;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--primary);
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--secondary);
+    text-decoration: none;
+  }
+  .legend {
+    background: white;
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 30px;
+  }
+  .legend h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 14px; color: var(--primary); }
+  .legend-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .litem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .ldot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 13px;
+    color: #94a3b8;
+    border-top: 1px solid #e2e8f0;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">🧬 GÉNÉTIQUE MÉDICALE</div>
+  <h1>Stations ECOS – Génétique</h1>
+  <p>Outil d'entraînement interactif pour maîtriser les stations d'examen clinique objectif structuré</p>
+  <div class="stats-bar">
+    <div><span>5</span>Stations ECOS</div>
+    <div><span>5–7 min</span>Par station</div>
+    <div><span>20 pts</span>Grille examinateur</div>
+    <div><span>100%</span>Basé sur le cours</div>
+  </div>
+</header>
+
+<div class="main">
+
+  <div class="legend">
+    <h3>🗂️ Structure de chaque station</h3>
+    <div class="legend-grid">
+      <div class="litem"><div class="ldot" style="background:#ef4444"></div> Cas clinique ECOS</div>
+      <div class="litem"><div class="ldot" style="background:#f97316"></div> Interrogatoire ciblé</div>
+      <div class="litem"><div class="ldot" style="background:#eab308"></div> Examen clinique</div>
+      <div class="litem"><div class="ldot" style="background:#22c55e"></div> Examens complémentaires</div>
+      <div class="litem"><div class="ldot" style="background:#3b82f6"></div> Résultats & Interprétation</div>
+      <div class="litem"><div class="ldot" style="background:#8b5cf6"></div> Diagnostic</div>
+      <div class="litem"><div class="ldot" style="background:#64748b"></div> Conduite à tenir</div>
+      <div class="litem"><div class="ldot" style="background:#ec4899"></div> Pièges ECOS + Grille</div>
+    </div>
+  </div>
+
+  <div class="section-title">📋 Stations disponibles</div>
+
+  <div class="grid">
+
+    <a href="cours1.html" class="card c1">
+      <div class="card-num">Station 01</div>
+      <h2>🧬 Hérédité Mendélienne & Conseil Génétique</h2>
+      <p>Couple consultant après naissance d'un enfant atteint. Identifier le mode de transmission et calculer le risque de récurrence.</p>
+      <div class="tags">
+        <span class="tag">AR · AD · RLX · DLX</span>
+        <span class="tag">Conseil génétique</span>
+        <span class="tag">Calcul risque</span>
+      </div>
+      <div class="cta">Commencer la station →</div>
+    </a>
+
+    <a href="cours2.html" class="card c2">
+      <div class="card-num">Station 02</div>
+      <h2>🔬 Anomalies Chromosomiques & Trisomie 21</h2>
+      <p>Nourrisson avec dysmorphie, hypotonie et retard psychomoteur. Démarche diagnostique, caryotype et conseil génétique.</p>
+      <div class="tags">
+        <span class="tag">Trisomie 21</span>
+        <span class="tag">Caryotype</span>
+        <span class="tag">FISH · CGH-array</span>
+      </div>
+      <div class="cta">Commencer la station →</div>
+    </a>
+
+    <a href="cours3.html" class="card c3">
+      <div class="card-num">Station 03</div>
+      <h2>🌀 Hérédité Non Mendélienne</h2>
+      <p>Enfant avec hypotonie néonatale et hyperphagie. Identifier le mécanisme non mendélien et le syndrome associé.</p>
+      <div class="tags">
+        <span class="tag">Prader-Willi</span>
+        <span class="tag">Mitochondrial</span>
+        <span class="tag">Empreinte parentale</span>
+      </div>
+      <div class="cta">Commencer la station →</div>
+    </a>
+
+    <a href="cours4.html" class="card c4">
+      <div class="card-num">Station 04</div>
+      <h2>🤰 Diagnostic Prénatal</h2>
+      <p>Femme enceinte avec clarté nucale augmentée. Stratégie de dépistage, outils invasifs/non-invasifs et conseil génétique.</p>
+      <div class="tags">
+        <span class="tag">Dépistage T1</span>
+        <span class="tag">DPNI</span>
+        <span class="tag">Amniocentèse</span>
+      </div>
+      <div class="cta">Commencer la station →</div>
+    </a>
+
+    <a href="cours5.html" class="card c5">
+      <div class="card-num">Station 05</div>
+      <h2>🎗️ Prédispositions Génétiques aux Cancers</h2>
+      <p>Femme avec histoire familiale de cancer du sein. Consultation d'oncogénétique, BRCA1/2 et surveillance adaptée.</p>
+      <div class="tags">
+        <span class="tag">BRCA1/2</span>
+        <span class="tag">Syndrome de Lynch</span>
+        <span class="tag">Panel NGS</span>
+      </div>
+      <div class="cta">Commencer la station →</div>
+    </a>
+
+  </div>
+
+</div>
+
+<footer>
+  Outil pédagogique ECOS – Génétique Médicale · Basé exclusivement sur le cours fourni
+</footer>
+
+</body>
+</html>

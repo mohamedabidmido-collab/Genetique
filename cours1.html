@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Station 01 – Hérédité Mendélienne & Conseil Génétique</title>
+<style>
+  :root {
+    --primary:#1a3a6b; --secondary:#2d6cdf; --accent:#e84393;
+    --s1:#ef4444; --s2:#f97316; --s3:#eab308; --s4:#22c55e;
+    --s5:#3b82f6; --s6:#8b5cf6; --s7:#64748b; --s8:#ec4899;
+    --bg:#f0f4ff; --card:#fff; --text:#1e2a3a;
+    --shadow:0 4px 20px rgba(45,108,223,0.10);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  header {
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+    color:white; padding:28px 24px 22px;
+  }
+  .back { color:rgba(255,255,255,0.75); font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; margin-bottom:12px; }
+  .back:hover { color:white; }
+  header h1 { font-size:1.6rem; font-weight:800; margin-bottom:6px; }
+  header p { font-size:0.9rem; opacity:0.8; }
+  .main { max-width:900px; margin:0 auto; padding:28px 16px 48px; }
+  .section {
+    background:var(--card); border-radius:14px; box-shadow:var(--shadow);
+    margin-bottom:18px; overflow:hidden;
+  }
+  .sec-header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 20px; cursor:pointer; user-select:none;
+  }
+  .sec-header:hover { opacity:0.9; }
+  .sec-title { display:flex; align-items:center; gap:10px; font-weight:700; font-size:1rem; color:white; }
+  .sec-body { padding:20px 22px; display:none; border-top:1px solid #e8edf5; }
+  .sec-body.open { display:block; }
+  .toggle-icon { font-size:18px; color:white; transition:transform .2s; }
+  .toggle-icon.open { transform:rotate(180deg); }
+
+  /* Colors per section */
+  .h1 { background:var(--s1); } .h2 { background:var(--s2); }
+  .h3 { background:var(--s3); } .h4 { background:var(--s4); }
+  .h5 { background:var(--s5); } .h6 { background:var(--s6); }
+  .h7 { background:var(--s7); } .h8 { background:var(--s8); }
+
+  /* Content styles */
+  .cas-box {
+    background:#fff0f6; border-left:4px solid var(--s1);
+    border-radius:10px; padding:18px; margin-bottom:14px;
+    line-height:1.7;
+  }
+  .cas-box strong { color:var(--s1); }
+  .info-box {
+    background:#f8faff; border-radius:10px; padding:14px 18px;
+    margin:10px 0; line-height:1.7;
+  }
+  .info-box ul { padding-left:18px; }
+  .info-box li { margin-bottom:6px; font-size:0.92rem; }
+  .q-item {
+    background:#fffbeb; border-left:3px solid var(--s3);
+    border-radius:8px; padding:10px 14px; margin:8px 0;
+    font-size:0.92rem;
+  }
+  .flag {
+    display:inline-block; padding:2px 10px; border-radius:12px;
+    font-size:11px; font-weight:700; text-transform:uppercase; margin:2px;
+  }
+  .flag-red { background:#fee2e2; color:#b91c1c; }
+  .flag-orange { background:#ffedd5; color:#c2410c; }
+  .flag-green { background:#dcfce7; color:#15803d; }
+  .flag-blue { background:#dbeafe; color:#1d4ed8; }
+  .flag-purple { background:#ede9fe; color:#6d28d9; }
+
+  .calc-box {
+    background:linear-gradient(135deg,#e0f2fe,#f0f9ff);
+    border:1.5px solid #7dd3fc;
+    border-radius:12px; padding:16px 20px; margin:12px 0;
+    font-family:'Courier New',monospace; font-size:0.9rem;
+  }
+  .calc-box .formula {
+    font-size:1.05rem; font-weight:700;
+    color:var(--primary); margin:8px 0;
+  }
+
+  /* Grille table */
+  table { width:100%; border-collapse:collapse; font-size:0.9rem; margin-top:12px; }
+  th { background:var(--primary); color:white; padding:10px 14px; text-align:left; }
+  td { padding:10px 14px; border-bottom:1px solid #e8edf5; }
+  tr:nth-child(even) td { background:#f8faff; }
+  td:last-child { font-weight:700; color:var(--secondary); }
+  tfoot td { background:#f0f4ff; font-weight:800; font-size:1rem; }
+
+  .piege { background:#fff3cd; border-left:4px solid #fbbf24; border-radius:8px; padding:10px 14px; margin:8px 0; font-size:0.9rem; }
+  .piege::before { content:'⚠️ '; }
+
+  .mode-badge {
+    display:inline-block; background:#dcfce7; color:#15803d;
+    border-radius:20px; font-size:11px; font-weight:700;
+    padding:3px 12px; margin-bottom:10px;
+  }
+  .nav-btns { display:flex; justify-content:space-between; margin-top:28px; gap:12px; }
+  .btn {
+    padding:12px 24px; border-radius:10px; font-weight:700;
+    font-size:0.9rem; text-decoration:none; cursor:pointer;
+    border:none; transition:all .2s;
+  }
+  .btn-secondary { background:#e8edf5; color:var(--text); }
+  .btn-primary { background:var(--secondary); color:white; }
+  .btn:hover { opacity:0.85; transform:translateY(-1px); }
+  .expand-all { background:none; border:1.5px solid var(--secondary); color:var(--secondary); border-radius:8px; padding:8px 18px; font-size:13px; font-weight:600; cursor:pointer; margin-bottom:18px; }
+  .expand-all:hover { background:var(--secondary); color:white; }
+
+  .schema-box {
+    background:#f8faff; border-radius:10px; padding:14px 18px;
+    margin:10px 0; font-family:monospace; font-size:0.85rem;
+    white-space:pre-wrap; border:1px solid #e2e8f0; color:#334155;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back">← Retour à l'index</a>
+  <h1>🧬 Station 01 – Hérédité Mendélienne & Conseil Génétique</h1>
+  <p>Identification du mode de transmission · Calcul du risque de récurrence · Conseil génétique</p>
+</header>
+
+<div class="main">
+
+  <button class="expand-all" onclick="toggleAll()">📂 Tout développer / Tout réduire</button>
+
+  <!-- SECTION 1 : CAS CLINIQUE -->
+  <div class="section">
+    <div class="sec-header h1" onclick="toggle(this)">
+      <div class="sec-title">🔴 Cas Clinique ECOS</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body open">
+      <div class="cas-box">
+        <strong>Situation :</strong><br><br>
+        M. et Mme Karim, <strong>parents non consanguins</strong>, se présentent en consultation de génétique médicale. Leur fils aîné, âgé de <strong>18 mois</strong>, vient d'être diagnostiqué atteint de <strong>mucoviscidose</strong> (confirmée par test à la sueur et analyse moléculaire du gène CFTR). Les parents sont en bonne santé et n'ont aucun antécédent familial connu de maladie génétique. Ils souhaitent avoir d'autres enfants et veulent connaître <strong>le risque de récurrence</strong> et les <strong>options disponibles</strong>.
+        <br><br>
+        <strong>Mission ECOS :</strong> Vous êtes l'interne en consultation de génétique. Menez l'interrogatoire, analysez l'arbre généalogique, calculez le risque et formulez le conseil génétique.
+      </div>
+      <div class="info-box">
+        <strong>Rappel cours – Définitions clés :</strong>
+        <ul>
+          <li><strong>Maladie génétique :</strong> résulte du dysfonctionnement d'un ou plusieurs gènes</li>
+          <li><strong>Mucoviscidose :</strong> maladie AR la plus fréquente en Europe (1/3000 naissances) – gène CFTR (7q31)</li>
+          <li><strong>Hétérozygote (HTZ) :</strong> individu porteur d'un seul allèle muté → porteur sain en AR</li>
+          <li><strong>Homozygote (HMZ) :</strong> deux allèles identiques – obligatoirement malade en AR</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 : INTERROGATOIRE -->
+  <div class="section">
+    <div class="sec-header h2" onclick="toggle(this)">
+      <div class="sec-title">🟠 Interrogatoire Ciblé</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="q-item">❓ Existe-t-il une <strong>consanguinité</strong> entre les parents ? (cousin germains, mariage entre apparentés ?)</div>
+      <div class="q-item">❓ Y a-t-il des <strong>antécédents familiaux</strong> de mucoviscidose ou de bronchopathie chronique dans la famille ?</div>
+      <div class="q-item">❓ Quelle est l'<strong>origine géographique</strong> de la famille ? (fréquence de la mucoviscidose variable selon les populations)</div>
+      <div class="q-item">❓ La <strong>mutation causale</strong> a-t-elle été identifiée chez l'enfant ? Quelle mutation ? Les deux parents ont-ils été testés ?</div>
+      <div class="q-item">❓ Quel est le <strong>projet parental</strong> ? (souhait de grossesse, acceptation d'un diagnostic prénatal, DPI ?)</div>
+      <div class="q-item">❓ Ont-ils des <strong>frères et sœurs</strong> ? (calcul du risque pour les apparentés)</div>
+
+      <div style="margin-top:16px;">
+        <span class="flag flag-red">Signe de gravité</span>
+        <span class="flag flag-orange">Facteur de risque</span>
+      </div>
+      <div class="info-box" style="margin-top:10px;">
+        <strong>Facteurs de risque à rechercher :</strong>
+        <ul>
+          <li>🔴 <strong>Consanguinité :</strong> augmente le risque d'homozygotie (union d'allèles identiques venant d'un ancêtre commun)</li>
+          <li>🟠 <strong>Origine nord-africaine, caucasienne :</strong> fréquence HTZ mucoviscidose élevée (1/25 en Europe)</li>
+          <li>🟡 <strong>Apparentés porteurs sains :</strong> calculer leur risque selon le lien de parenté</li>
+          <li>🟡 <strong>Stérilité masculine chez un apparenté :</strong> signe évocateur d'une forme de mucoviscidose</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 : EXAMEN CLINIQUE -->
+  <div class="section">
+    <div class="sec-header h3" onclick="toggle(this)">
+      <div class="sec-title">🟡 Arbre Généalogique & Analyse</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="schema-box">Symboles :  □ = Homme   ○ = Femme   ■/● = Atteint(e)   •○ = Conductrice
+
+Famille Karim :
+
+    G-père M  G-mère M       G-père P  G-mère P
+        □        ○                □        ○
+         \       /                 \       /
+          □——○ (Oncle m.)       □——○ (Tante p.)
+              |                    |
+         M. Karim (père)  ——————  Mme Karim (mère)
+         (porteur sain ?)          (porteuse saine ?)
+                  |
+              ■ (Fils atteint)   + Fœtus ?</div>
+
+      <div class="info-box">
+        <strong>Caractéristiques de l'hérédité Autosomique Récessive (AR) – à vérifier sur l'arbre :</strong>
+        <ul>
+          <li>✅ Autant de filles que de garçons atteints (gène sur autosome)</li>
+          <li>✅ <strong>Répartition horizontale</strong> sur l'arbre généalogique</li>
+          <li>✅ Les deux parents sont sains mais <strong>obligatoirement hétérozygotes</strong></li>
+          <li>✅ Pas de malades à toutes les générations</li>
+          <li>✅ Excès d'unions consanguines chez les parents de sujets atteints</li>
+          <li>⚠️ Un cas isolé ne signifie pas cas de novo !</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>Analyse du mode de transmission de la mucoviscidose :</strong>
+        <ul>
+          <li>Gène CFTR porté par un <strong>autosome</strong> (chromosome 7)</li>
+          <li>Nécessite <strong>deux allèles mutés</strong> pour exprimer la maladie → AR</li>
+          <li>Hétérogénéité allélique : <strong>>1000 mutations différentes</strong> du gène CFTR</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 : EXAMENS COMPLÉMENTAIRES -->
+  <div class="section">
+    <div class="sec-header h4" onclick="toggle(this)">
+      <div class="sec-title">🟢 Examens Complémentaires & Bilan Génétique</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>Ce que je prescris / demande :</strong>
+        <ul>
+          <li>📋 <strong>Analyse moléculaire des parents :</strong> recherche des mutations CFTR chez M. et Mme Karim pour confirmer statut d'hétérozygotes</li>
+          <li>📋 <strong>Arbre généalogique complet</strong> avec statut de chaque membre</li>
+          <li>📋 <strong>Test moléculaire des apparentés à risque</strong> (frères/sœurs des parents) après conseil génétique</li>
+          <li>📋 <strong>Consultation de médecine fœtale</strong> si grossesse envisagée (DPN ou DPI)</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>Pourquoi tester les parents ?</strong>
+        <ul>
+          <li>Confirmer le statut HTZ (porteur sain) obligatoire car enfant malade HMZ (a/a)</li>
+          <li>Identifier les mutations précises pour orienter le DPN moléculaire</li>
+          <li>Sans mutation identifiée chez les parents → impossible de faire DPN fiable</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5 : CALCUL DU RISQUE -->
+  <div class="section">
+    <div class="sec-header h5" onclick="toggle(this)">
+      <div class="sec-title">🔵 Calcul du Risque de Récurrence</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="calc-box">
+        <strong>Formule générale (AR) :</strong>
+        <div class="formula">
+          Risque enfant atteint = (Risque père HTZ) × (Risque mère HTZ) × 1/4
+        </div>
+
+        <strong>Dans ce cas (parents confirmés hétérozygotes) :</strong>
+        <div class="formula">Couple A/a × A/a → 1/4 enfants malades (a/a)</div>
+        
+        Croisement :
+          A/a  ×  A/a
+          ↓
+          1/4 A/A (sain homozygote)
+          2/4 A/a (porteur sain)
+          1/4 a/a (MALADE) ← risque = 25% à chaque grossesse
+      </div>
+
+      <div class="info-box" style="margin-top:12px;">
+        <strong>🎯 Résultats du conseil génétique :</strong>
+        <ul>
+          <li>📍 <strong>Risque d'enfant malade :</strong> <span style="color:#ef4444; font-weight:700">25% (1/4)</span> à chaque grossesse indépendamment</li>
+          <li>📍 <strong>Risque d'enfant porteur sain :</strong> 50% (1/2)</li>
+          <li>📍 <strong>Risque d'enfant totalement sain :</strong> 25% (1/4)</li>
+          <li>📍 <strong>Risque pour les frères/sœurs des parents :</strong> 1/2 d'être HTZ</li>
+          <li>📍 <strong>Risque pour les oncles/tantes :</strong> calculé selon lien de parenté (voir cours)</li>
+        </ul>
+      </div>
+
+      <div class="calc-box" style="margin-top:12px;">
+        <strong>Calcul risque pour apparentés (sans antécédents familiaux) :</strong>
+        <div class="formula">Loi de Hardy-Weinberg : si fréquence maladie = 1/3000,</div>
+        → fréquence HTZ dans population ≈ 1/25 (pour la mucoviscidose en Europe)
+        → Risque oncle/tante → 1/2 risque parent → 1/2 × P(parent HTZ)
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6 : DIAGNOSTIC -->
+  <div class="section">
+    <div class="sec-header h6" onclick="toggle(this)">
+      <div class="sec-title">🟣 Diagnostic & Modes de Transmission</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>Récapitulatif des 4 modes de transmission mendéliens :</strong>
+        <br><br>
+        <table>
+          <tr>
+            <th>Mode</th>
+            <th>Sexes atteints</th>
+            <th>Répartition arbre</th>
+            <th>Transmission père-fils</th>
+            <th>Risque récurrence</th>
+          </tr>
+          <tr><td><span class="flag flag-red">AD</span></td><td>M = F</td><td>Verticale</td><td>✅ Possible (pathognomonique !)</td><td>50%</td></tr>
+          <tr><td><span class="flag flag-blue">AR</span></td><td>M = F</td><td>Horizontale</td><td>Pas caractéristique</td><td>25%</td></tr>
+          <tr><td><span class="flag flag-orange">RLX</span></td><td>♂ atteints</td><td>Lignée maternelle</td><td>❌ Jamais</td><td>50% garçons</td></tr>
+          <tr><td><span class="flag flag-purple">DLX</span></td><td>M et F</td><td>Verticale</td><td>❌ Jamais</td><td>Variable</td></tr>
+        </table>
+      </div>
+      <div class="info-box" style="margin-top:12px;">
+        <strong>Particularités AR à connaître :</strong>
+        <ul>
+          <li><strong>Hérédité intermédiaire :</strong> signes mineurs chez les HTZ (ex : thalassémie)</li>
+          <li><strong>Pseudodominance :</strong> quand fréquence HTZ élevée dans la population</li>
+          <li><strong>Hétérogénéité génétique :</strong> >1000 mutations CFTR (hétérogénéité allélique)</li>
+          <li><strong>Consanguinité :</strong> F(I) = (1/2)ⁿ</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 7 : CAT -->
+  <div class="section">
+    <div class="sec-header h7" onclick="toggle(this)">
+      <div class="sec-title">⚫ Conduite à Tenir – Conseil Génétique</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>Étapes du conseil génétique :</strong>
+        <ul>
+          <li>1️⃣ <strong>Préciser le diagnostic :</strong> confirmation moléculaire indispensable (mutation CFTR chez les deux parents)</li>
+          <li>2️⃣ <strong>Compléter l'enquête familiale :</strong> arbre généalogique sur 3 générations minimum</li>
+          <li>3️⃣ <strong>Évaluer le risque :</strong> 25% à chaque grossesse pour une maladie AR</li>
+          <li>4️⃣ <strong>Proposer les options :</strong>
+            <ul>
+              <li>🟡 <strong>Diagnostic prénatal (DPN) :</strong> amniocentèse ou choriocentèse + analyse moléculaire</li>
+              <li>🟡 <strong>Diagnostic préimplantatoire (DPI) :</strong> FIV + analyse embryonnaire avant implantation</li>
+              <li>🟡 <strong>Poursuite de la grossesse</strong> avec prise en charge précoce</li>
+            </ul>
+          </li>
+          <li>5️⃣ <strong>Accompagnement psychologique</strong> du couple</li>
+          <li>6️⃣ <strong>Informer les apparentés :</strong> frères/sœurs des parents (risque 1/2 d'être HTZ)</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>Indications du conseil génétique :</strong>
+        <ul>
+          <li>✅ Naissance d'un premier enfant atteint</li>
+          <li>✅ ATCD familiaux de maladie génétique</li>
+          <li>✅ Consanguinité (mariage entre apparentés)</li>
+          <li>✅ Échec de la reproduction (fausses couches répétées, stérilité)</li>
+          <li>✅ Avant PMA</li>
+          <li>⭐ <strong>Optimal quand préconceptionnel (préuptiel)</strong></li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>Quand suspecter AD plutôt qu'AR ?</strong>
+        <ul>
+          <li>Un parent atteint (transmission verticale)</li>
+          <li>Transmission père-fils (pathognomonique AD)</li>
+          <li>Sujets atteints sur plusieurs générations</li>
+          <li>Attention : pénétrance incomplète → saut de génération possible</li>
+          <li>Pénétrance = (HTZ malades) / (total HTZ)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 8 : PIÈGES + GRILLE -->
+  <div class="section">
+    <div class="sec-header h8" onclick="toggle(this)">
+      <div class="sec-title">⚪ Pièges ECOS + Grille d'Évaluation</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+
+      <div class="piege">Ne pas confondre <strong>maladie génétique</strong> et <strong>maladie héréditaire</strong> : les cancers sont génétiques mais souvent non héréditaires (mutations somatiques)</div>
+      <div class="piege">En AR, le cas isolé ne signifie <strong>pas</strong> nécessairement une néomutation → toujours évoquer AR avec parents HTZ sains</div>
+      <div class="piege">La transmission <strong>père-fils</strong> est pathognomonique de l'AD (jamais en RLX !)</div>
+      <div class="piege">Pénétrance incomplète en AD → saut de génération possible → ne pas éliminer une AD si un porteur est sain</div>
+      <div class="piege">Le risque de récurrence en AR est de 25% à <strong>chaque grossesse indépendamment</strong> (pas "1 enfant sur 4 sera malade dans la fratrie")</div>
+      <div class="piege">En RLX : les hommes atteints ne transmettent <strong>jamais</strong> la maladie à leurs fils → toutes leurs filles sont conductrices</div>
+      <div class="piege">Mère conductrice RLX + père sain → 50% des garçons malades, 50% des filles conductrices</div>
+
+      <br>
+      <strong>📋 Grille d'évaluation ECOS – Station 01</strong>
+      <table style="margin-top:12px;">
+        <thead>
+          <tr><th>Item évalué</th><th>Critères observables</th><th>Points</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>🔴 Interrogatoire</td><td>Consanguinité, ATCD familiaux, mutations identifiées, projet parental</td><td>3 pts</td></tr>
+          <tr><td>🟠 Identification du mode AR</td><td>Arguments corrects (horizontal, parents sains, HMZ malade)</td><td>3 pts</td></tr>
+          <tr><td>🟡 Calcul du risque de récurrence</td><td>25% par grossesse, formule correcte, risque apparentés</td><td>4 pts</td></tr>
+          <tr><td>🟢 Propositions thérapeutiques</td><td>DPN, DPI, accompagnement psychologique mentionnés</td><td>3 pts</td></tr>
+          <tr><td>🔵 Conseil génétique structuré</td><td>Étapes dans l'ordre, informer les apparentés, préconceptionnel</td><td>4 pts</td></tr>
+          <tr><td>⚪ Communication</td><td>Annonce non choquante, respect autonomie du couple</td><td>3 pts</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="2"><strong>TOTAL</strong></td><td><strong>20 pts</strong></td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <a href="index.html" class="btn btn-secondary">← Retour à l'index</a>
+    <a href="cours2.html" class="btn btn-primary">Station suivante →</a>
+  </div>
+
+</div>
+
+<script>
+function toggle(header) {
+  const body = header.nextElementSibling;
+  const icon = header.querySelector('.toggle-icon');
+  body.classList.toggle('open');
+  icon.classList.toggle('open');
+}
+let allOpen = true;
+function toggleAll() {
+  const bodies = document.querySelectorAll('.sec-body');
+  const icons = document.querySelectorAll('.toggle-icon');
+  bodies.forEach(b => b.classList.toggle('open', !allOpen));
+  icons.forEach(i => i.classList.toggle('open', !allOpen));
+  allOpen = !allOpen;
+}
+</script>
+</body>
+</html>

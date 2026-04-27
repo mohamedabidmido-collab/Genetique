@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Station 04 – Diagnostic Prénatal</title>
+<style>
+  :root {
+    --primary:#1a3a6b; --secondary:#2d6cdf;
+    --s1:#ef4444; --s2:#f97316; --s3:#eab308; --s4:#22c55e;
+    --s5:#3b82f6; --s6:#8b5cf6; --s7:#64748b; --s8:#ec4899;
+    --bg:#eff6ff; --card:#fff; --text:#1e2a3a;
+    --shadow:0 4px 20px rgba(59,130,246,0.10);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  header { background:linear-gradient(135deg,#1e3a8a,#2563eb); color:white; padding:28px 24px 22px; }
+  .back { color:rgba(255,255,255,0.75); font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; margin-bottom:12px; }
+  .back:hover { color:white; }
+  header h1 { font-size:1.6rem; font-weight:800; margin-bottom:6px; }
+  header p { font-size:0.9rem; opacity:0.8; }
+  .main { max-width:900px; margin:0 auto; padding:28px 16px 48px; }
+  .section { background:var(--card); border-radius:14px; box-shadow:var(--shadow); margin-bottom:18px; overflow:hidden; }
+  .sec-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; cursor:pointer; user-select:none; }
+  .sec-header:hover { opacity:0.9; }
+  .sec-title { display:flex; align-items:center; gap:10px; font-weight:700; font-size:1rem; color:white; }
+  .sec-body { padding:20px 22px; display:none; border-top:1px solid #e8edf5; }
+  .sec-body.open { display:block; }
+  .toggle-icon { font-size:18px; color:white; transition:transform .2s; }
+  .toggle-icon.open { transform:rotate(180deg); }
+  .h1{background:var(--s1);} .h2{background:var(--s2);} .h3{background:var(--s3);}
+  .h4{background:var(--s4);} .h5{background:var(--s5);} .h6{background:var(--s6);}
+  .h7{background:var(--s7);} .h8{background:var(--s8);}
+  .cas-box { background:#eff6ff; border-left:4px solid #3b82f6; border-radius:10px; padding:18px; margin-bottom:14px; line-height:1.7; }
+  .cas-box strong { color:#1d4ed8; }
+  .info-box { background:#f8faff; border-radius:10px; padding:14px 18px; margin:10px 0; line-height:1.7; }
+  .info-box ul { padding-left:18px; }
+  .info-box li { margin-bottom:6px; font-size:0.92rem; }
+  .q-item { background:#dbeafe; border-left:3px solid var(--s5); border-radius:8px; padding:10px 14px; margin:8px 0; font-size:0.92rem; }
+  .flag { display:inline-block; padding:2px 10px; border-radius:12px; font-size:11px; font-weight:700; text-transform:uppercase; margin:2px; }
+  .flag-red{background:#fee2e2;color:#b91c1c;} .flag-orange{background:#ffedd5;color:#c2410c;}
+  .flag-green{background:#dcfce7;color:#15803d;} .flag-blue{background:#dbeafe;color:#1d4ed8;}
+  .flag-yellow{background:#fef9c3;color:#854d0e;} .flag-purple{background:#ede9fe;color:#6d28d9;}
+  .piege { background:#fff3cd; border-left:4px solid #fbbf24; border-radius:8px; padding:10px 14px; margin:8px 0; font-size:0.9rem; }
+  .piege::before { content:'⚠️ '; }
+  table { width:100%; border-collapse:collapse; font-size:0.9rem; margin-top:12px; }
+  th { background:var(--primary); color:white; padding:10px 14px; text-align:left; }
+  td { padding:10px 14px; border-bottom:1px solid #e8edf5; }
+  tr:nth-child(even) td { background:#eff6ff; }
+  tfoot td { background:#dbeafe; font-weight:800; font-size:1rem; }
+  .nav-btns { display:flex; justify-content:space-between; margin-top:28px; gap:12px; }
+  .btn { padding:12px 24px; border-radius:10px; font-weight:700; font-size:0.9rem; text-decoration:none; cursor:pointer; border:none; transition:all .2s; }
+  .btn-secondary{background:#e8edf5;color:var(--text);} .btn-primary{background:var(--secondary);color:white;}
+  .btn:hover{opacity:0.85;transform:translateY(-1px);}
+  .expand-all{background:none;border:1.5px solid #2563eb;color:#2563eb;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:18px;}
+  .expand-all:hover{background:#2563eb;color:white;}
+  .flowchart { display:flex; flex-direction:column; gap:0; align-items:center; margin:14px 0; }
+  .fc-step { background:#dbeafe; border:2px solid #93c5fd; border-radius:10px; padding:10px 20px; text-align:center; font-size:0.88rem; font-weight:600; color:#1e40af; min-width:220px; }
+  .fc-arrow { font-size:22px; color:#3b82f6; line-height:1; }
+  .fc-branch { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:4px 0; width:100%; }
+  .fc-branch-item { background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:10px; text-align:center; font-size:0.82rem; }
+  .alert-box { background:#fef2f2; border:1.5px solid #fca5a5; border-radius:10px; padding:14px 18px; margin:10px 0; }
+  .alert-box strong { color:#b91c1c; }
+  .tool-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .tool-card { border-radius:12px; padding:14px; border-left:4px solid; }
+  .tool-inv { border-color:#ef4444; background:#fef2f2; }
+  .tool-noninv { border-color:#22c55e; background:#f0fdf4; }
+  .tool-card h4 { font-size:0.88rem; font-weight:700; margin-bottom:8px; }
+  .tool-card ul { padding-left:16px; }
+  .tool-card li { font-size:0.85rem; margin-bottom:4px; }
+  @media(max-width:600px){ .tool-grid{grid-template-columns:1fr;} .fc-branch{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back">← Retour à l'index</a>
+  <h1>🤰 Station 04 – Diagnostic Prénatal</h1>
+  <p>Dépistage vs Diagnostic · DPNI · Amniocentèse · Conseil génétique</p>
+</header>
+
+<div class="main">
+  <button class="expand-all" onclick="toggleAll()">📂 Tout développer / Tout réduire</button>
+
+  <!-- CAS CLINIQUE -->
+  <div class="section">
+    <div class="sec-header h1" onclick="toggle(this)">
+      <div class="sec-title">🔴 Cas Clinique ECOS</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body open">
+      <div class="cas-box">
+        <strong>Situation :</strong><br><br>
+        Mme Leila, <strong>38 ans</strong>, primipare, se présente à votre consultation à <strong>12 SA</strong>. L'échographie du 1er trimestre réalisée ce matin révèle une <strong>clarté nucale à 4 mm</strong> (normale &lt; 3 mm pour ce terme). Le dépistage combiné du 1er trimestre (clarté nucale + marqueurs sériques : β-hCG et PAPP-A) revient avec un risque de <strong>1/43</strong> pour la trisomie 21.
+        <br><br>
+        La patiente est très anxieuse. Elle n'a pas eu d'autre grossesse. Pas d'antécédents familiaux particuliers. Pas de consanguinité.
+        <br><br>
+        <strong>Mission ECOS :</strong> Vous êtes le gynécologue-obstétricien. Annoncez le résultat, expliquez la stratégie, proposez les options et obtenez un consentement éclairé.
+      </div>
+      <div class="alert-box">
+        <strong>⚠️ Niveau de risque :</strong><br>
+        Risque de <strong>1/43</strong> → risque <strong>ÉLEVÉ</strong> (≥1/50) → indication à un test de diagnostic (DPN invasif) ou DPNI selon le choix de la patiente
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERROGATOIRE -->
+  <div class="section">
+    <div class="sec-header h2" onclick="toggle(this)">
+      <div class="sec-title">🟠 Interrogatoire Ciblé</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="q-item">❓ <strong>Âge maternel</strong> exact ? (facteur de risque principal des aneuploïdies)</div>
+      <div class="q-item">❓ <strong>ATCD personnels et familiaux</strong> d'anomalies chromosomiques ou de fausses couches à répétition ?</div>
+      <div class="q-item">❓ <strong>Grossesses antérieures :</strong> fausses couches, mort fœtale, enfants atteints ?</div>
+      <div class="q-item">❓ <strong>Partenaire :</strong> porteur d'une translocation chromosomique connue ?</div>
+      <div class="q-item">❓ <strong>Consanguinité</strong> ? (augmente risque maladies génétiques récessives)</div>
+      <div class="q-item">❓ Grossesse <strong>gémellaire</strong> ? (influence les marqueurs sériques)</div>
+      <div class="q-item">❓ <strong>Souhait de la patiente</strong> concernant le DPN invasif, le DPNI, ou la surveillance simple ?</div>
+      <div class="q-item">❓ Connaissance des options : <strong>IMG</strong> en cas de résultat positif ?</div>
+
+      <div class="info-box" style="margin-top:12px;">
+        <strong>Indications du DPN (à connaître QE++) :</strong>
+        <ul>
+          <li>🔴 Âge maternel avancé (seul ne suffit pas systématiquement)</li>
+          <li>🔴 ATCD de grossesse avec aneuploïdie (risque récidive ≈1%)</li>
+          <li>🔴 Parent porteur d'une translocation robertsonienne (chr 13 ou 21)</li>
+          <li>🟠 Résultats de dépistage combiné T1 ≥ 1/50</li>
+          <li>🟠 Signes d'appel échographiques (malformations fœtales)</li>
+          <li>🟡 Maladie génétique familiale connue (mutation identifiée)</li>
+          <li>🟡 Grossesse gémellaire avec ATCD</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- STRATÉGIE -->
+  <div class="section">
+    <div class="sec-header h3" onclick="toggle(this)">
+      <div class="sec-title">🟡 Stratégie Diagnostique – Dépistage vs Diagnostic</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>Différence fondamentale (QE++) :</strong>
+        <table style="margin-top:8px;">
+          <tr><th></th><th>Dépistage prénatal</th><th>Diagnostic prénatal</th></tr>
+          <tr><td>Objectif</td><td>Évaluer le <strong>risque</strong> d'anomalie</td><td><strong>Confirmer ou infirmer</strong> l'anomalie</td></tr>
+          <tr><td>Résultat</td><td>Probabilité (1/50, 1/1000...)</td><td>Certitude diagnostique</td></tr>
+          <tr><td>Exemples</td><td>Dépistage combiné T1, DPNI, Écho T1</td><td>Caryotype fœtal, séquençage</td></tr>
+          <tr><td>Faux positifs/négatifs</td><td>✅ Possibles</td><td>❌ Rares</td></tr>
+        </table>
+      </div>
+
+      <div class="info-box" style="margin-top:12px;">
+        <strong>Stratégie selon le niveau de risque au dépistage combiné T1 :</strong>
+      </div>
+
+      <div class="flowchart">
+        <div class="fc-step">Dépistage combiné T1 (clarté nucale + PAPP-A + β-hCG + âge maternel)</div>
+        <div class="fc-arrow">↓</div>
+        <div class="fc-branch">
+          <div class="fc-branch-item" style="background:#dcfce7;border-color:#86efac;">
+            <strong>&lt;1/1000</strong><br>🟢 Risque faible<br>Surveillance standard
+          </div>
+          <div class="fc-branch-item" style="background:#fef9c3;border-color:#fde047;">
+            <strong>1/50 – 1/1000</strong><br>🟡 Risque intermédiaire<br>DPNI proposé
+          </div>
+          <div class="fc-branch-item" style="background:#fee2e2;border-color:#fca5a5;">
+            <strong>≥1/50</strong><br>🔴 Risque élevé<br>DPN invasif ou DPNI*
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box" style="margin-top:12px;background:#fef9c3;">
+        <strong>* Notre cas : risque 1/43 → risque ≥ 1/50 :</strong>
+        <ul>
+          <li>Option A : <strong>DPNI</strong> si la patiente refuse le geste invasif (résultat en 5-10 jours)</li>
+          <li>Option B : <strong>Amniocentèse</strong> directement (confirmation diagnostique)</li>
+          <li>Si DPNI positif → confirmation obligatoire par test invasif (amniocentèse)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTILS DPN -->
+  <div class="section">
+    <div class="sec-header h4" onclick="toggle(this)">
+      <div class="sec-title">🟢 Outils du Diagnostic Prénatal</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="tool-grid">
+        <div class="tool-card tool-noninv">
+          <h4>🟢 Outils NON INVASIFS</h4>
+          <ul>
+            <li><strong>Échographie T1</strong> (11–13+6 SA) : clarté nucale, malformations majeures</li>
+            <li><strong>Échographie T2</strong> (22 SA) : morphologique, cardiopathies, digestif, squelette</li>
+            <li><strong>Échographie T3</strong> (32 SA) : malformations tardives, croissance</li>
+            <li><strong>IRM fœtale</strong> : en 2ème intention, malformations cérébrales (après 24 SA)</li>
+            <li><strong>Marqueurs sériques</strong> : PAPP-A + β-hCG (T1) / AFP + β-hCG (T2)</li>
+            <li><strong>DPNI</strong> : ADN fœtal libre circulant dans le sang maternel (dès 11-12 SA)</li>
+          </ul>
+        </div>
+        <div class="tool-card tool-inv">
+          <h4>🔴 Outils INVASIFS</h4>
+          <ul>
+            <li><strong>Choriocentèse</strong> (11–14 SA) : villosités choriales – risque FC 1% + risque mosaïcisme 1–2%</li>
+            <li><strong>Amniocentèse</strong> (à partir de 15 SA) : liquide amniotique – risque FC 0,5%</li>
+            <li><strong>Cordocentèse</strong> (à partir de 20 SA) : sang du cordon – risque FC 2–3% (délaissée)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box" style="margin-top:14px;">
+        <strong>Avantages et limites du DPNI :</strong>
+        <table style="margin-top:8px;">
+          <tr><th>Avantages</th><th>Limites</th></tr>
+          <tr><td>Non invasif (prise de sang simple)</td><td>Faux positifs (mosaïque placentaire, jumeau évanes.)</td></tr>
+          <tr><td>Précoce dès 11–12 SA</td><td>Faux négatifs (fraction fœtale basse)</td></tr>
+          <tr><td>Rapide (résultat 5–10 jours)</td><td>Tout test + doit être confirmé par un test diagnostic</td></tr>
+          <tr><td>Meilleure sensibilité que les MST</td><td>Coûteux, peu répandu en Tunisie</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RÉSULTATS / INTERPRÉTATION -->
+  <div class="section">
+    <div class="sec-header h5" onclick="toggle(this)">
+      <div class="sec-title">🔵 Résultats – Amniocentèse et Interprétation</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>La patiente accepte l'amniocentèse. Résultats :</strong>
+        <ul>
+          <li>FISH interphasique (48h) : 3 spots rouges pour le chromosome 21 → compatible avec trisomie 21</li>
+          <li>Caryotype après culture (10–15 jours) : <strong>47,XX,+21</strong> → T21 libre et homogène confirmée</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>Pourquoi le caryotype est-il nécessaire après FISH ?</strong>
+        <ul>
+          <li>FISH : rapide, mais ne permet pas de distinguer T21 libre de T21 par translocation</li>
+          <li>Caryotype : <strong>confirme</strong> et <strong>identifie le mécanisme</strong> (libre, translocation, mosaïque)</li>
+          <li>Cette distinction est cruciale pour le conseil génétique et le risque de récurrence</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAGNOSTIC -->
+  <div class="section">
+    <div class="sec-header h6" onclick="toggle(this)">
+      <div class="sec-title">🟣 Diagnostic & Conseil Génétique</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>Conseil génétique devant une T21 libre confirmée (47,XX,+21) :</strong>
+        <ul>
+          <li>Mécanisme : <strong>non disjonction méiotique accidentelle</strong> → prézygotique</li>
+          <li>Risque de récidive : <strong>&lt;1%</strong> (jusqu'à 40 ans) puis lié à l'âge maternel</li>
+          <li>Informer de la possibilité d'une <strong>IMG</strong> (décision des parents + validation centre pluridisciplinaire)</li>
+          <li>Si souhait de poursuivre la grossesse : suivi renforcé, préparation à la prise en charge</li>
+          <li>Dépistage prénatal aux grossesses ultérieures (DPNI ou dépistage combiné T1)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAT -->
+  <div class="section">
+    <div class="sec-header h7" onclick="toggle(this)">
+      <div class="sec-title">⚫ Conduite à Tenir</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>En cas de T21 fœtale confirmée :</strong>
+        <ul>
+          <li>1️⃣ <strong>Annonce non choquante</strong> aux deux parents, en consultation dédiée</li>
+          <li>2️⃣ <strong>Information sur la maladie :</strong> présentation clinique de T21, prise en charge possible</li>
+          <li>3️⃣ <strong>Option IMG :</strong> interruption médicale de grossesse possible si affection grave et incurable au moment du diagnostic, après validation d'un centre pluridisciplinaire de DPN – sur demande des parents</li>
+          <li>4️⃣ <strong>Accompagnement psychologique</strong> du couple quel que soit leur choix</li>
+          <li>5️⃣ Si poursuite de la grossesse : orientation vers équipe multidisciplinaire pédiatrique</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>Considérations éthiques du DPN (QE++) :</strong>
+        <ul>
+          <li>DPN uniquement pour affections graves et incurables au moment du diagnostic</li>
+          <li>Consentement éclairé préalable obligatoire</li>
+          <li>Examens génétiques en vue du DPN : dans des centres agréés uniquement</li>
+          <li>Seule l'anomalie en question est cherchée (pas de dérive vers la sélection)</li>
+          <li>IMG seulement si affection grave incurable, sous demande des parents</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>Diagnostic Préimplantatoire (DPI) – pour les prochaines grossesses :</strong>
+        <ul>
+          <li>Recours à la FIV + biopsie embryonnaire au stade blastocyste</li>
+          <li>Analyse génétique pour détecter anomalies chromosomiques</li>
+          <li>Éviter la transmission de maladies génétiques graves et les IMG</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIÈGES + GRILLE -->
+  <div class="section">
+    <div class="sec-header h8" onclick="toggle(this)">
+      <div class="sec-title">⚪ Pièges ECOS + Grille d'Évaluation</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="piege">Le DPNI est un test de <strong>dépistage</strong>, pas de diagnostic → un résultat positif doit <strong>obligatoirement</strong> être confirmé par un test invasif (amniocentèse ou choriocentèse)</div>
+      <div class="piege">Dépistage prénatal ≠ Diagnostic prénatal : le dépistage évalue un risque, le diagnostic confirme ou infirme une anomalie</div>
+      <div class="piege">L'âge maternel avancé <strong>seul</strong> n'est pas une indication systématique au DPN invasif (le dépistage combiné T1 est d'abord proposé)</div>
+      <div class="piege">La FISH sur liquide amniotique est rapide (48h) mais le caryotype complet reste nécessaire pour identifier la forme de T21 (essentiel pour le CG)</div>
+      <div class="piege">La choriocentèse : risque de <strong>mosaïcisme confiné au placenta</strong> (1–2%) → source de faux positifs</div>
+      <div class="piege">L'IMG ne peut être réalisée que pour une affection grave et incurable et sous validation d'un centre pluridisciplinaire – ne pas l'imposer à la patiente</div>
+
+      <br>
+      <strong>📋 Grille d'évaluation ECOS – Station 04</strong>
+      <table style="margin-top:12px;">
+        <thead>
+          <tr><th>Item évalué</th><th>Critères observables</th><th>Points</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>🔴 Annonce et interrogatoire</td><td>Annonce structurée, recueil ATCD, souhait de la patiente</td><td>2 pts</td></tr>
+          <tr><td>🟠 Interprétation du risque</td><td>1/43 = risque élevé ≥1/50 → DPN invasif ou DPNI</td><td>3 pts</td></tr>
+          <tr><td>🟡 Stratégie diagnostique</td><td>Options DPNI vs amniocentèse expliquées avec avantages/limites</td><td>4 pts</td></tr>
+          <tr><td>🟢 Technique invasive prescrite</td><td>Amniocentèse : technique, terme, risque FC 0,5%, résultats FISH + caryotype</td><td>3 pts</td></tr>
+          <tr><td>🔵 Interprétation résultats</td><td>Signification de 47,XX,+21, forme libre, CG correct</td><td>4 pts</td></tr>
+          <tr><td>⚫ Éthique et accompagnement</td><td>IMG, consentement éclairé, accompagnement psychologique, centres agréés</td><td>4 pts</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="2"><strong>TOTAL</strong></td><td><strong>20 pts</strong></td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <a href="cours3.html" class="btn btn-secondary">← Station précédente</a>
+    <a href="cours5.html" class="btn btn-primary">Station suivante →</a>
+  </div>
+</div>
+
+<script>
+function toggle(header) {
+  const body = header.nextElementSibling;
+  const icon = header.querySelector('.toggle-icon');
+  body.classList.toggle('open');
+  icon.classList.toggle('open');
+}
+let allOpen = true;
+function toggleAll() {
+  const bodies = document.querySelectorAll('.sec-body');
+  const icons = document.querySelectorAll('.toggle-icon');
+  bodies.forEach(b => b.classList.toggle('open', !allOpen));
+  icons.forEach(i => i.classList.toggle('open', !allOpen));
+  allOpen = !allOpen;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Station 03 – Hérédité Non Mendélienne</title>
+<style>
+  :root {
+    --primary:#1a3a6b; --secondary:#2d6cdf;
+    --s1:#ef4444; --s2:#f97316; --s3:#eab308; --s4:#22c55e;
+    --s5:#3b82f6; --s6:#8b5cf6; --s7:#64748b; --s8:#ec4899;
+    --bg:#f0fdf4; --card:#fff; --text:#1e2a3a;
+    --shadow:0 4px 20px rgba(16,185,129,0.10);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  header { background:linear-gradient(135deg,#064e3b,#059669); color:white; padding:28px 24px 22px; }
+  .back { color:rgba(255,255,255,0.75); font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; margin-bottom:12px; }
+  .back:hover { color:white; }
+  header h1 { font-size:1.6rem; font-weight:800; margin-bottom:6px; }
+  header p { font-size:0.9rem; opacity:0.8; }
+  .main { max-width:900px; margin:0 auto; padding:28px 16px 48px; }
+  .section { background:var(--card); border-radius:14px; box-shadow:var(--shadow); margin-bottom:18px; overflow:hidden; }
+  .sec-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; cursor:pointer; user-select:none; }
+  .sec-header:hover { opacity:0.9; }
+  .sec-title { display:flex; align-items:center; gap:10px; font-weight:700; font-size:1rem; color:white; }
+  .sec-body { padding:20px 22px; display:none; border-top:1px solid #e8edf5; }
+  .sec-body.open { display:block; }
+  .toggle-icon { font-size:18px; color:white; transition:transform .2s; }
+  .toggle-icon.open { transform:rotate(180deg); }
+  .h1{background:var(--s1);} .h2{background:var(--s2);} .h3{background:var(--s3);}
+  .h4{background:var(--s4);} .h5{background:var(--s5);} .h6{background:var(--s6);}
+  .h7{background:var(--s7);} .h8{background:var(--s8);}
+  .cas-box { background:#f0fdf4; border-left:4px solid #10b981; border-radius:10px; padding:18px; margin-bottom:14px; line-height:1.7; }
+  .cas-box strong { color:#065f46; }
+  .info-box { background:#f8faff; border-radius:10px; padding:14px 18px; margin:10px 0; line-height:1.7; }
+  .info-box ul { padding-left:18px; }
+  .info-box li { margin-bottom:6px; font-size:0.92rem; }
+  .q-item { background:#ecfdf5; border-left:3px solid var(--s4); border-radius:8px; padding:10px 14px; margin:8px 0; font-size:0.92rem; }
+  .flag { display:inline-block; padding:2px 10px; border-radius:12px; font-size:11px; font-weight:700; text-transform:uppercase; margin:2px; }
+  .flag-red{background:#fee2e2;color:#b91c1c;} .flag-orange{background:#ffedd5;color:#c2410c;}
+  .flag-green{background:#dcfce7;color:#15803d;} .flag-blue{background:#dbeafe;color:#1d4ed8;}
+  .flag-yellow{background:#fef9c3;color:#854d0e;} .flag-purple{background:#ede9fe;color:#6d28d9;}
+  .piege { background:#fff3cd; border-left:4px solid #fbbf24; border-radius:8px; padding:10px 14px; margin:8px 0; font-size:0.9rem; }
+  .piege::before { content:'⚠️ '; }
+  table { width:100%; border-collapse:collapse; font-size:0.9rem; margin-top:12px; }
+  th { background:var(--primary); color:white; padding:10px 14px; text-align:left; }
+  td { padding:10px 14px; border-bottom:1px solid #e8edf5; }
+  tr:nth-child(even) td { background:#f0fdf4; }
+  td:last-child { font-weight:700; color:var(--secondary); }
+  tfoot td { background:#dcfce7; font-weight:800; font-size:1rem; }
+  .nav-btns { display:flex; justify-content:space-between; margin-top:28px; gap:12px; }
+  .btn { padding:12px 24px; border-radius:10px; font-weight:700; font-size:0.9rem; text-decoration:none; cursor:pointer; border:none; transition:all .2s; }
+  .btn-secondary{background:#e8edf5;color:var(--text);} .btn-primary{background:var(--secondary);color:white;}
+  .btn:hover{opacity:0.85;transform:translateY(-1px);}
+  .expand-all{background:none;border:1.5px solid #059669;color:#059669;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:18px;}
+  .expand-all:hover{background:#059669;color:white;}
+  .compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:12px 0; }
+  .compare-card { border-radius:12px; padding:16px; border-top:4px solid; }
+  .pw { border-color:#8b5cf6; background:#faf5ff; }
+  .ang { border-color:#f59e0b; background:#fffbeb; }
+  .compare-card h4 { font-weight:700; margin-bottom:10px; }
+  .compare-card ul { padding-left:16px; }
+  .compare-card li { font-size:0.88rem; margin-bottom:4px; }
+  .mito-box { background:linear-gradient(135deg,#ecfdf5,#f0fdf4); border:1.5px solid #6ee7b7; border-radius:12px; padding:16px; margin:10px 0; }
+  @media(max-width:600px){ .compare-grid{ grid-template-columns:1fr; } }
+  .highlight-green { background:#dcfce7; border-left:4px solid #22c55e; border-radius:8px; padding:10px 14px; margin:8px 0; font-size:0.92rem; }
+  .schema-box { background:#f8faff; border-radius:10px; padding:14px 18px; margin:10px 0; font-family:monospace; font-size:0.85rem; white-space:pre-wrap; border:1px solid #e2e8f0; color:#334155; }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back">← Retour à l'index</a>
+  <h1>🌀 Station 03 – Hérédité Non Mendélienne</h1>
+  <p>Empreinte parentale · Hérédité mitochondriale · Syndrome de l'X fragile</p>
+</header>
+
+<div class="main">
+  <button class="expand-all" onclick="toggleAll()">📂 Tout développer / Tout réduire</button>
+
+  <!-- CAS CLINIQUE -->
+  <div class="section">
+    <div class="sec-header h1" onclick="toggle(this)">
+      <div class="sec-title">🔴 Cas Clinique ECOS</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body open">
+      <div class="cas-box">
+        <strong>Situation :</strong><br><br>
+        Un pédiatre vous adresse le petit <strong>Adam, 3 ans</strong>, pour bilan de retard global du développement. Sa mère rapporte qu'à la naissance, il était très mou (<em>hypotonie sévère</em>), avait du mal à téter et a été hospitalisé en néonatologie. Progressivement, elle note une tendance à <strong>toujours avoir faim</strong>, manger excessivement, et une prise de poids importante malgré un régime. Le pédiatre note également un discret retard mental et des troubles du comportement.
+        <br><br>
+        L'arbre généalogique : <strong>parents non consanguins, en bonne santé</strong>. Pas d'antécédents familiaux de maladie génétique. Caryotype standard : <strong>normal</strong>. CGH-array : délétion dans la région 15q11-q13.
+        <br><br>
+        <strong>Mission ECOS :</strong> Identifier le syndrome, expliquer le mécanisme et formuler le conseil génétique.
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERROGATOIRE -->
+  <div class="section">
+    <div class="sec-header h2" onclick="toggle(this)">
+      <div class="sec-title">🟠 Interrogatoire Ciblé</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="q-item">❓ <strong>Origine de la délétion :</strong> est-elle d'origine <strong>paternelle ou maternelle</strong> ? (mécanisme d'empreinte parentale !)</div>
+      <div class="q-item">❓ <strong>Caryotype des parents</strong> : porteurs d'un réarrangement chromosomique équilibré ?</div>
+      <div class="q-item">❓ <strong>ATCD familiaux</strong> de Prader-Willi ou d'Angelman dans la famille ?</div>
+      <div class="q-item">❓ <strong>Développement néonatal :</strong> difficulté de succion, sonde nasogastrique, assistance respiratoire ?</div>
+      <div class="q-item">❓ <strong>Comportement alimentaire :</strong> hyperphagie, recherche constante de nourriture, comportements compulsifs ?</div>
+      <div class="q-item">❓ Chez le père : Y a-t-il eu des <strong>antécédents de stérilité masculine</strong> dans la lignée paternelle ? (syndrome X fragile chez la mère ?)</div>
+      <div class="q-item">❓ Pour un tableau de régression : <strong>intervalle libre depuis la naissance</strong> ? Âge d'apparition des signes ?</div>
+
+      <div class="mito-box" style="margin-top:14px;">
+        <strong>💡 Clé du raisonnement non mendélien :</strong>
+        <ul style="padding-left:18px;margin-top:8px;">
+          <li>Caryotype NORMAL → ne règle pas le problème si micro-délétion !</li>
+          <li>CGH-array révèle la délétion 15q11-q13</li>
+          <li>La même région peut donner <strong>deux syndromes différents</strong> selon l'origine parentale de la délétion (mécanisme d'empreinte)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMEN CLINIQUE -->
+  <div class="section">
+    <div class="sec-header h3" onclick="toggle(this)">
+      <div class="sec-title">🟡 Comparaison Prader-Willi vs Angelman</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+
+      <div class="info-box">
+        <strong>Région 15q11-q13 – Mécanisme d'empreinte parentale :</strong>
+        <ul>
+          <li>SNRPN : exprimé uniquement sur l'allèle <strong>paternel</strong></li>
+          <li>UBE3A : exprimé uniquement sur l'allèle <strong>maternel</strong></li>
+        </ul>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-card pw">
+          <h4 style="color:#6d28d9">🟣 Sd de Prader-Willi</h4>
+          <p style="font-size:0.82rem;color:#555;margin-bottom:8px;"><strong>Absence d'expression de l'allèle PATERNEL</strong></p>
+          <ul>
+            <li>Hypotonie néonatale +++</li>
+            <li>Dysmorphie faciale</li>
+            <li><strong>Hyperphagie, obésité</strong></li>
+            <li>Déficience intellectuelle modérée</li>
+            <li>Hypogonadisme hypogonadotrope</li>
+            <li>Troubles du comportement</li>
+          </ul>
+          <br>
+          <p style="font-size:0.82rem;"><strong>Anomalies génétiques :</strong></p>
+          <ul>
+            <li>Délétion (75%) – origine paternelle</li>
+            <li>Disomie uniparentale maternelle (20–25%)</li>
+            <li>Anomalie de l'empreinte (2%)</li>
+          </ul>
+        </div>
+        <div class="compare-card ang">
+          <h4 style="color:#b45309">🟡 Sd d'Angelman</h4>
+          <p style="font-size:0.82rem;color:#555;margin-bottom:8px;"><strong>Absence d'expression de l'allèle MATERNEL (gène UBE3A)</strong></p>
+          <ul>
+            <li><strong>Microcéphalie</strong></li>
+            <li>Épilepsie (avant 3 ans)</li>
+            <li>Déficience intellectuelle sévère</li>
+            <li><strong>Absence de langage</strong></li>
+            <li>Marche ataxique</li>
+            <li>Accès de rires immotivés</li>
+            <li>Battement des avant-bras</li>
+          </ul>
+          <br>
+          <p style="font-size:0.82rem;"><strong>Anomalies génétiques :</strong></p>
+          <ul>
+            <li>Délétion (70%) – origine maternelle</li>
+            <li>Mutation gène UBE3A (15%)</li>
+            <li>Anomalie de l'empreinte (5%)</li>
+            <li>DUP paternelle (3%)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="highlight-green" style="margin-top:10px;">
+        <strong>Dans notre cas : Adam → Syndrome de Prader-Willi</strong><br>
+        Délétion 15q11-q13 d'<strong>origine paternelle</strong> → absence d'expression des gènes soumis à empreinte paternelle (SNRPN) → Prader-Willi
+      </div>
+    </div>
+  </div>
+
+  <!-- HÉRÉDITÉ MITOCHONDRIALE -->
+  <div class="section">
+    <div class="sec-header h4" onclick="toggle(this)">
+      <div class="sec-title">🟢 Hérédité Mitochondriale – Points Clés</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="mito-box">
+        <strong>Caractéristiques de la transmission mitochondriale :</strong>
+        <ul style="padding-left:18px;margin-top:8px;">
+          <li>1️⃣ <strong>Transmission maternelle exclusivement</strong> (le cytoplasme du zygote vient de l'ovule)</li>
+          <li>2️⃣ <strong>Tous les enfants</strong> d'une femme atteinte sont porteurs de l'anomalie</li>
+          <li>3️⃣ Les hommes malades <strong>ne transmettent pas</strong> la maladie à leurs enfants</li>
+          <li>4️⃣ Les deux sexes sont atteints avec la même fréquence</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>Particularités : Homoplasmie vs Hétéroplasmie :</strong>
+        <ul>
+          <li><strong>Homoplasmie :</strong> toutes les mitochondries d'une cellule portent la même mutation (sauvage ou mutée)</li>
+          <li><strong>Hétéroplasmie :</strong> coexistence de mitochondries normales et mutées dans la même cellule → expressivité variable</li>
+          <li>Notion de <strong>seuil :</strong> manifestations cliniques seulement au-dessus d'un certain pourcentage de mitochondries mutées → pénétrance incomplète</li>
+          <li>Une mère symptomatique : tous ses enfants sont symptomatiques</li>
+          <li>Une mère asymptomatique porteuse : peut n'avoir qu'une partie de ses enfants malades</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>Génome mitochondrial :</strong>
+        <ul>
+          <li>ADN circulaire, compact, 16,5 Kb, sans introns</li>
+          <li>~10 copies/organite, 100 à 1000 mitochondries/cellule</li>
+          <li>Code pour 13 protéines de la chaîne respiratoire, 2 ARN ribosomaux, 22 ARN de transfert</li>
+          <li>Mutations 10× plus fréquentes que dans le génome nucléaire</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SYNDROME X FRAGILE -->
+  <div class="section">
+    <div class="sec-header h5" onclick="toggle(this)">
+      <div class="sec-title">🔵 Syndrome de l'X Fragile – Points Clés QCM/ECOS</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>Épidémiologie :</strong>
+        <ul>
+          <li>🥇 <strong>1ère cause de déficience intellectuelle familiale</strong></li>
+          <li>🥈 2ème cause de DI d'origine génétique (après T21)</li>
+          <li>Garçons : 1/4000 ; Filles : 1/6000 à 8000</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>Mécanisme :</strong>
+        <ul>
+          <li>Expansion de trinucléotides <strong>CGG</strong> dans le gène <strong>FMR1</strong> (Xq27.3)</li>
+          <li>Normal : 6–60 répétitions</li>
+          <li>Prémutation : 60–200 répétitions (instable, méiotique)</li>
+          <li>Mutation complète : <strong>&gt;200 répétitions</strong> → méthylation du promoteur → absence de protéine FMRP → DI</li>
+          <li><strong>Biais maternel :</strong> la transition prémutation → mutation complète passe obligatoirement par une méiose féminine</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>Signes cliniques :</strong>
+        <ul>
+          <li>DI modérée à sévère (QI &lt;50)</li>
+          <li>Dysmorphie : visage allongé, grandes oreilles</li>
+          <li>Troubles du comportement : hyperactivité (60%), anxiété, agressivité (30%)</li>
+          <li>Macroorchidie post-pubertaire (90%)</li>
+          <li>Chez les femmes mutées : 60% → DI légère à modérée</li>
+        </ul>
+      </div>
+      <div class="mito-box">
+        <strong>Conseil génétique X fragile :</strong>
+        <ul style="padding-left:18px;margin-top:8px;">
+          <li>Pas de mutation de novo</li>
+          <li>Transmission maternelle obligatoire pour les sujets diagnostiqués FXS</li>
+          <li>Risque de récurrence : <strong>50%</strong></li>
+          <li>DPN filles → pronostic incertain (pénétrance incomplète)</li>
+          <li>Mère de(s) atteint(s) : porteuse d'une prémutation ou mutation complète</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAGNOSTIC -->
+  <div class="section">
+    <div class="sec-header h6" onclick="toggle(this)">
+      <div class="sec-title">🟣 Diagnostic</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>Diagnostic retenu :</strong> Syndrome de Prader-Willi par délétion 15q11-q13 d'origine paternelle
+        <br><br>
+        <strong>Comment confirmer l'origine parentale de la délétion ?</strong>
+        <ul>
+          <li>Étude de la méthylation de la région 15q11 (test d'empreinte)</li>
+          <li>FISH chez les parents pour rechercher un réarrangement chromosomique équilibré</li>
+          <li>En cas de disomie uniparentale maternelle (DUP) : deux chromosomes 15 d'origine maternelle → même tableau que délétion paternelle</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>Mécanismes possibles de dérégulation de l'empreinte :</strong>
+        <table style="margin-top:8px;">
+          <tr><th>Mécanisme</th><th>Fréquence PWS</th><th>Risque récidive</th></tr>
+          <tr><td>Délétion (origine paternelle)</td><td>75%</td><td>&lt;1% (de novo +++)</td></tr>
+          <tr><td>DUP maternelle</td><td>20–25%</td><td>&lt;1%</td></tr>
+          <tr><td>Anomalie de l'empreinte (CE)</td><td>2%</td><td>Jusqu'à 50% si héritée</td></tr>
+          <tr><td>Mutation ponctuelle</td><td>0%</td><td>—</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAT -->
+  <div class="section">
+    <div class="sec-header h7" onclick="toggle(this)">
+      <div class="sec-title">⚫ Conduite à Tenir</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">
+        <strong>Prise en charge de l'enfant :</strong>
+        <ul>
+          <li>1️⃣ Soutien nutritionnel précoce (hypotonique néonatal)</li>
+          <li>2️⃣ Surveillance stricte de l'alimentation et du poids dès l'enfance</li>
+          <li>3️⃣ Kinésithérapie, orthophonie, éducation spécialisée</li>
+          <li>4️⃣ Traitement hormonal : GH si petite taille, hypogonadisme</li>
+          <li>5️⃣ Suivi psychologique et accompagnement familial</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <strong>Conseil génétique :</strong>
+        <ul>
+          <li>Si délétion de novo (la plus fréquente) → risque de récurrence &lt;1% (DPN proposé pour rassurer)</li>
+          <li>Si anomalie du centre d'empreinte héritée → risque jusqu'à 50% → DPN indispensable</li>
+          <li>Recherche d'un réarrangement équilibré chez les parents par FISH</li>
+          <li>Information sur le diagnostic prénatal moléculaire possible</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIÈGES + GRILLE -->
+  <div class="section">
+    <div class="sec-header h8" onclick="toggle(this)">
+      <div class="sec-title">⚪ Pièges ECOS + Grille d'Évaluation</div>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="piege">Délétion 15q11 d'origine <strong>paternelle</strong> → Prader-Willi ; d'origine <strong>maternelle</strong> → Angelman. Ne pas inverser !</div>
+      <div class="piege">Le caryotype standard est <strong>normal</strong> dans la plupart des syndromes microdéletionnels → il faut la CGH-array</div>
+      <div class="piege">Transmission mitochondriale : les <strong>pères atteints</strong> ne transmettent <strong>jamais</strong> la maladie à leurs enfants</div>
+      <div class="piege">Syndrome X fragile : la mutation complète ne peut passer de prémutation à mutation complète que par <strong>méiose maternelle</strong> (pas paternelle)</div>
+      <div class="piege">L'X fragile est la 1ère cause de DI <strong>familiale</strong>, mais la 2ème cause de DI génétique (après T21 qui est la 1ère cause globale)</div>
+      <div class="piege">Dans l'hétéroplasmie mitochondriale, même une mère asymptomatique peut transmettre la maladie à une partie de ses enfants</div>
+
+      <br>
+      <strong>📋 Grille d'évaluation ECOS – Station 03</strong>
+      <table style="margin-top:12px;">
+        <thead>
+          <tr><th>Item évalué</th><th>Critères observables</th><th>Points</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>🔴 Cas clinique</td><td>Identification hypotonie néonatale + hyperphagie comme tableau de PWS</td><td>3 pts</td></tr>
+          <tr><td>🟠 Mécanisme d'empreinte</td><td>Explication correcte de l'empreinte parentale (allèle paternel inactif → PWS)</td><td>4 pts</td></tr>
+          <tr><td>🟡 Différenciation PWS/Angelman</td><td>Critères distinctifs (clinique + génétique + origine parentale)</td><td>3 pts</td></tr>
+          <tr><td>🟢 Examens diagnostiques</td><td>CGH-array, étude méthylation, FISH parentale</td><td>3 pts</td></tr>
+          <tr><td>🔵 Hérédité mitochondriale</td><td>Transmission maternelle exclusive, homoplasmie/hétéroplasmie</td><td>3 pts</td></tr>
+          <tr><td>⚫ Conseil génétique</td><td>Risque récurrence selon mécanisme, DPN, accompagnement</td><td>4 pts</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="2"><strong>TOTAL</strong></td><td><strong>20 pts</strong></td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <a href="cours2.html" class="btn btn-secondary">← Station précédente</a>
+    <a href="cours4.html" class="btn btn-primary">Station suivante →</a>
+  </div>
+</div>
+
+<script>
+function toggle(header) {
+  const body = header.nextElementSibling;
+  const icon = header.querySelector('.toggle-icon');
+  body.classList.toggle('open');
+  icon.classList.toggle('open');
+}
+let allOpen = true;
+function toggleAll() {
+  const bodies = document.querySelectorAll('.sec-body');
+  const icons = document.querySelectorAll('.toggle-icon');
+  bodies.forEach(b => b.classList.toggle('open', !allOpen));
+  icons.forEach(i => i.classList.toggle('open', !allOpen));
+  allOpen = !allOpen;
+}
+</script>
+</body>
+</html>
